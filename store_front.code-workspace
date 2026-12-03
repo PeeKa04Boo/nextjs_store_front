@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../../Flutter/Projects/flutter_store_front"
+		},
+		{
+			"path": "../../Flutter/Projects/flutter_peekastore"
+		}
+	],
+	"settings": {}
+}

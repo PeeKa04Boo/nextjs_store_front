@@ -1,0 +1,92 @@
+# store_front — Agent Rules
+
+> **Note:** Behavior rules (Driver/Navigator, stop & wait, no git from the agent, etc.) live in Cursor **User Rules** (Customize → Rules). This file is project context only.
+>
+> Root `AGENTS.md` is Next.js framework guidance from `next dev` — do **not** treat it as this app’s project rules. Project context lives here under `.agents/`.
+>
+> Other workspace roots (`flutter_peekastore`, `flutter_store_front`, API repo) are reference only — do **not** treat their `.agents/` as this app’s live rules.
+
+## Project Identity
+
+- **What it is:** Customer-facing public storefront (PeeKaShop / PeeKaStore) for a sari-sari store — browse menu, cart, guest checkout. **No staff login.**
+- **Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- **Backend:** `peekastore_api` (FastAPI, async, PostgreSQL) — edit only in the WSL Cursor window
+- **Dev API URL:** `http://localhost:8001`
+- **Prod API (now):** `https://store-api.peekahub.net` (same backend as Flutter admin; OK for early work)
+- **Prod API (planned):** `https://api.peekastore.com` — storefront-facing hostname on the **same** API; paths/JSON unchanged. Flutter admin stays on `store-api.peekahub.net`.
+- **Reference apps:**
+  - `flutter_store_front` at `D:/Coding/Flutter/Projects/flutter_store_front` — feature/UX parity source (legacy Flutter Web storefront)
+  - `flutter_peekastore` at `D:/Coding/Flutter/Projects/flutter_peekastore` — docs / `.agents` / workflow patterns
+- **Platform:** Web (browser). Local default origin `http://localhost:3000` (CORS must allow it).
+- **Prod site (planned):** `https://peekastore.com` / `https://www.peekastore.com`
+
+## Feature Map
+
+| Feature | Status |
+|---|---|
+| docs / project scaffolding | ✅ Core docs set (CONTEXT, STANDARDS, STATUS, STRUCTURE, API copy, AGENTS) |
+| store status | 🔲 Planned UI — API `GET /store/status` **shipped** (public; poll; no SSE yet) |
+| products / menu | 🔲 Planned — waiting on public menu API |
+| cart | 🔲 Planned (client-side) |
+| availability | 🔲 Planned — waiting on check-availability API |
+| checkout / orders | 🔲 Planned — waiting on guest order API |
+| payment QR | 🔲 Planned — waiting on API |
+| gcash fees (public) | 🔲 Planned — optional |
+| feedback | 🔲 Planned — optional |
+| legal (contact / terms / privacy / refund) | 🔲 Planned (static pages; parity with Flutter storefront) |
+
+## API Contract
+
+- **Canonical (storefront section):** `peekastore_api` repo — storefront public endpoints; update the API first
+- **Next.js copy:** `docs/references/API_REFERENCE.md` — copy from API after a slice
+- Do **not** invent a frontend-only contract; keep the copy in sync with the API doc
+- Do **not** call staff/admin endpoints or send JWT from this app — public endpoints only
+- Implement frontend calls only for endpoints marked shipped in the API copy (planned stubs = wait)
+
+## Key Docs (read when needed — do not paste into chat)
+
+- `docs/PROJECT_STATUS.md` — session memory: what’s built, what’s next ✅
+- `docs/references/API_REFERENCE.md` — HTTP contract copy (see above) ✅
+- `docs/CODING_STANDARDS.md` — mandatory Next.js conventions ✅
+- `docs/PROJECT_STRUCTURE.md` — directory map ✅
+- `docs/PROJECT_CONTEXT.md` — domain / “why” overview ✅
+- `README.md` — human setup notes
+- `.agents/skills/` — on-demand feature skills; add + read when working that feature
+
+## Architecture Snapshot
+
+Layered / feature-oriented layout **adapted for Next.js App Router** — same separation ideas as Flutter Clean Architecture (UI vs domain vs HTTP), **not** a 1:1 clone of `data/domain/presentation/bloc`. Details: `docs/CODING_STANDARDS.md`.
+
+- **Presentation:** `app/` + components (Server Components by default; `"use client"` only when needed)
+- **Domain:** plain TS types + pure helpers (no React / no `fetch`)
+- **Data:** `lib/api/` or feature `api/` — HTTP + JSON → domain types
+- Guest cart = client state (no auth); API base URL via env; public endpoints only
+- Folder tree: maintain in `docs/PROJECT_STRUCTURE.md` when created
+
+## Gotchas (cross-cutting)
+
+- **Public only:** Never add staff JWT, login, or admin routes to this storefront.
+- **Hostname cutover:** Early prod may use `store-api.peekahub.net`; planned customer-facing base is `api.peekastore.com` (same API). Configure via env, not scattered literals.
+- **CORS:** Browser calls need the page origin on the API `CORS_ORIGINS` list.
+- **API readiness:** Menu, availability, orders, payment QR, fees, feedback are **not** shipped yet — do not invent paths/schemas.
+- **Store status:** Poll (e.g. 30–60s); no public SSE yet. `PUT /store/status` is admin-only — not for this app.
+- **Reference Flutter carefully:** `flutter_store_front` used the older `api.peekahub.net` / `/business/...` shapes. This app follows **`peekastore_api`** storefront paths in `docs/references/API_REFERENCE.md`.
+- **Do not edit `peekastore_api` from this Windows Next.js workspace.**
+
+## Shell & Environment
+
+- Package manager / scripts: from project root — `npm run dev`, `npm run build`, `npm run lint`
+- Project path: `D:/Coding/NextJS/store_front` (PowerShell or Git Bash as preferred locally)
+- **Config (planned):** API base URL via env (e.g. `NEXT_PUBLIC_API_BASE_URL` or server-only equivalent) — finalize in CODING_STANDARDS
+- Before inventing a UX flow, check `flutter_store_front`
+- Before inventing a docs/agent workflow, check `flutter_peekastore`
+
+## Test Exception
+
+- Agent may write tests when you ask, or when you start that work
+- Everything else follows Driver/Navigator (User Rules)
+- Test runner / layout TBD in CODING_STANDARDS (no suite yet)
+
+## Running Tests
+
+- Not set up yet. Document the command here once a test runner is chosen.
