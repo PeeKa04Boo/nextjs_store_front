@@ -14,11 +14,11 @@ Update it when there are significant changes to the domain or architectural dire
 
 ### Built (Next.js)
 - Project scaffold (Next.js 16 App Router + React 19 + TypeScript + Tailwind 4)
-- Docs / agent setup in progress (`.agents/AGENTS.md`, this file, API copy)
-- **No customer-facing features implemented in this repo yet**
+- Docs / agent setup (CONTEXT, STANDARDS, STATUS, STRUCTURE, API copy, `.agents/`)
+- **Store status (public UI)** — `GET /store/status` banner; **v1 poll** 30s; tests. Staff toggle (`PUT`) stays in the admin app only. **Later:** optional SSE listener — see `PROJECT_STATUS` backlog.
 
-### API already available (backend shipped; UI not built yet)
-1. **Store status (public)** — `GET /store/status` open/closed flag, optional message / `next_open_at`. Poll while the tab is open. No public SSE yet. Staff toggle (`PUT`) stays in the admin app only.
+### API already available (more UI still planned)
+1. **Store status (public)** — shipped on API + storefront banner ✅
 
 ### Planned (parity with legacy Flutter storefront + API roadmap)
 2. **Menu / products** — Public product list (slim fields; OOS flag only — no stock qty / WAC / admin fields). Local search/filter.

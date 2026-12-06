@@ -134,8 +134,12 @@ Presentation and Data both may use Domain types. Domain must **not** import Reac
 
 ---
 
-## 10. Testing (when introduced)
+## 10. Testing
 
-- Add a test runner only when the first feature needs tests; then document the command and layout here and in `.agents/AGENTS.md`.
-- Prefer testing domain helpers and Data mappers first; then component tests as needed.
+- **Runner:** Vitest 3 + jsdom + Testing Library (`@testing-library/react`, `@testing-library/jest-dom`).
+- **Commands:** `npm test` (CI / one-shot), `npm run test:watch` (local loop).
+- **Config:** `vitest.config.ts` (alias `@` → project root), `vitest.setup.ts`.
+- **Layout:** Colocate `*.test.ts` / `*.test.tsx` next to the code under test (e.g. `features/store-status/api.test.ts`).
+- Prefer Data-layer tests (mock `fetch`) and pure helpers first; then component tests with mocked Data modules.
 - Agent may write tests when the Driver asks (same exception as Flutter projects).
+- See `.agents/skills/testing/SKILL.md` for conventions.

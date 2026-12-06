@@ -45,6 +45,8 @@ Auth: endpoints in this document are **public**. Never put staff JWT tokens or l
 
 **Frontend note:** Poll on an interval (e.g. every 30–60s) while the tab is open. There is no public SSE for status yet.
 
+**Future (backlog):** Optional public SSE (or similar) status stream so the storefront can replace polling with a listener when worth it. Until shipped here with a real path/schema, clients must keep polling. See `docs/PROJECT_STATUS.md` Technical Debt.
+
 **Not for storefront:** `PUT /store/status` requires a staff Bearer token (Flutter / admin tools only).
 
 ---

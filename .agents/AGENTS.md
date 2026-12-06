@@ -25,7 +25,7 @@
 | Feature | Status |
 |---|---|
 | docs / project scaffolding | ✅ Core docs set (CONTEXT, STANDARDS, STATUS, STRUCTURE, API copy, AGENTS) |
-| store status | 🔲 Planned UI — API `GET /store/status` **shipped** (public; poll; no SSE yet) |
+| store status | ✅ Banner + poll 30s + tests (9); API `GET /store/status` |
 | products / menu | 🔲 Planned — waiting on public menu API |
 | cart | 🔲 Planned (client-side) |
 | availability | 🔲 Planned — waiting on check-availability API |
@@ -69,15 +69,15 @@ Layered / feature-oriented layout **adapted for Next.js App Router** — same se
 - **Hostname cutover:** Early prod may use `store-api.peekahub.net`; planned customer-facing base is `api.peekastore.com` (same API). Configure via env, not scattered literals.
 - **CORS:** Browser calls need the page origin on the API `CORS_ORIGINS` list.
 - **API readiness:** Menu, availability, orders, payment QR, fees, feedback are **not** shipped yet — do not invent paths/schemas.
-- **Store status:** Poll (e.g. 30–60s); no public SSE yet. `PUT /store/status` is admin-only — not for this app.
+- **Store status:** v1 poll (e.g. 30–60s); no public SSE yet. Future upgrade to listener when API ships a stream — see `docs/PROJECT_STATUS.md` backlog. `PUT /store/status` is admin-only — not for this app.
 - **Reference Flutter carefully:** `flutter_store_front` used the older `api.peekahub.net` / `/business/...` shapes. This app follows **`peekastore_api`** storefront paths in `docs/references/API_REFERENCE.md`.
 - **Do not edit `peekastore_api` from this Windows Next.js workspace.**
 
 ## Shell & Environment
 
-- Package manager / scripts: from project root — `npm run dev`, `npm run build`, `npm run lint`
+- Package manager / scripts: from project root — `npm run dev`, `npm run build`, `npm run lint`, `npm test`
 - Project path: `D:/Coding/NextJS/store_front` (PowerShell or Git Bash as preferred locally)
-- **Config (planned):** API base URL via env (e.g. `NEXT_PUBLIC_API_BASE_URL` or server-only equivalent) — finalize in CODING_STANDARDS
+- **Config:** `NEXT_PUBLIC_API_BASE_URL` via `.env.local` / `.env.example` → `lib/config/env.ts` (`getApiBaseUrl`)
 - Before inventing a UX flow, check `flutter_store_front`
 - Before inventing a docs/agent workflow, check `flutter_peekastore`
 
@@ -85,8 +85,10 @@ Layered / feature-oriented layout **adapted for Next.js App Router** — same se
 
 - Agent may write tests when you ask, or when you start that work
 - Everything else follows Driver/Navigator (User Rules)
-- Test runner / layout TBD in CODING_STANDARDS (no suite yet)
 
 ## Running Tests
 
-- Not set up yet. Document the command here once a test runner is chosen.
+- From project root: `npm test` (or `npm run test:watch`)
+- Feature slice: `npx vitest run features/store-status`
+- Exit code 0 = all passed; see `docs/PROJECT_STATUS.md` for suite notes
+- Skills: `.agents/skills/testing/SKILL.md`, `.agents/skills/store-status/SKILL.md`

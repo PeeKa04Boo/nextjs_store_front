@@ -17,45 +17,53 @@
 
 ## What's Built
 
-- Next.js scaffold (`create-next-app` style) — default starter `app/page.tsx` still in place ✅
-- `.agents/AGENTS.md` — project identity, feature map, API rules, architecture snapshot ✅
-- `docs/PROJECT_CONTEXT.md` — domain / why / hosts / guest rules ✅
-- `docs/CODING_STANDARDS.md` — mandatory Next.js layering + App Router rules ✅
-- `docs/PROJECT_STATUS.md` — this file ✅
-- `docs/PROJECT_STRUCTURE.md` — directory map (`app/` / `lib/` / `features/` + `[planned]`) ✅
-- `docs/references/API_REFERENCE.md` — storefront API **copy** (canonical in `peekastore_api`) ✅
-  - Shipped in copy: `GET /store/status` (public; poll; no SSE)
-  - Planned stubs: menu, availability, guest order, payment QR, public GCash fees, feedback
-- **No storefront feature UI or `lib/api` yet** — still default Next.js landing page
+- Next.js scaffold + docs set (CONTEXT, STANDARDS, STATUS, STRUCTURE, API copy, `.agents/AGENTS.md`) ✅
+- **Config:** `.env.example`, `.env.local`, `lib/config/env.ts` (`NEXT_PUBLIC_API_BASE_URL` → `getApiBaseUrl`) ✅
+- **`features/store-status/`** ✅
+  - Domain: `types.ts` (`StoreStatus`)
+  - Data: `api.ts` (`getStoreStatus` — fetch, validate, snake_case → camelCase)
+  - UI: `components/store-status-banner.tsx` (client; poll 30s; OPEN/CLOSED + message)
+  - Wired on `app/page.tsx` (minimal shell; starter page replaced)
+  - Smoke-tested against live API + admin toggle (open/closed) ✅
+- **Tests:** Vitest 3 + Testing Library — **9 passing** (`npm test`)
+  - `features/store-status/api.test.ts` (4)
+  - `features/store-status/components/store-status-banner.test.tsx` (5)
+- Skills: `.agents/skills/store-status/SKILL.md`, `.agents/skills/testing/SKILL.md` ✅
+
+---
+
+## Session Notes (Store status + tests — 2026-12-05)
+
+- Built store status end-to-end: env → domain → data → polling banner.
+- Confirmed admin `PUT` (Flutter PeeKaStore) flips Next.js banner after poll/refresh when both use the same API.
+- Chose **polling** for v1 (stability); SSE listener remains backlog until API ships a public stream.
+- Added Vitest runner + store-status unit/component tests (9 green).
+- Driver typed feature code earlier; agent wrote tests + docs/skills this session.
 
 ---
 
 ## Session Notes (Docs bootstrap — 2026-12-03)
 
 - Goal: rebuild legacy Flutter Web storefront as Next.js against `peekastore_api` (not old `api.peekahub.net` / `/business/...`).
-- Created `.agents/AGENTS.md`, `PROJECT_CONTEXT`, `CODING_STANDARDS`, this `PROJECT_STATUS`.
-- Architecture decision: keep Flutter Clean Arch **roles**; do **not** clone BLoC/get_it folder tree. Teach feature data-flow when first UI feature starts.
-- API hostname: prod may use `store-api.peekahub.net` early; planned customer-facing `api.peekastore.com` (same API). Documented in API copy + CONTEXT.
-- No feature skills under `.agents/skills/` yet — add per feature when built.
-- Core docs set complete; first code slice still pending.
+- Architecture: Clean Arch **roles**; not BLoC/get_it folder clone.
+- Planned prod hostname `api.peekastore.com` (same API) documented in API copy + CONTEXT.
 
 ---
 
 ## Immediate Next Steps
 
-1. **Core config** — `.env.example` + API base URL helper in `lib/config` (pick `NEXT_PUBLIC_*` vs server-only when implementing first fetch).
-2. **First feature: Store status** — `features/store-status` Data + domain type + banner UI; poll 30–60s; respect `is_open` for later checkout gating.
-3. **Wait on API** for public menu / availability / guest orders before implementing those clients.
-4. **Replace** default `app/page.tsx` starter with real storefront shell when first feature lands.
-5. **Add** `.agents/skills/store-status/SKILL.md` when that feature is built.
+1. **Wait on API** for public menu / availability / guest orders before those clients.
+2. **Storefront shell polish** — branding, layout beyond minimal PeeKaShop placeholder on `app/page.tsx`.
+3. **Checkout gating** — disable order flows when `isOpen === false` once checkout exists.
+4. Optional: legal pages (static) while waiting on menu API.
 
 ---
 
-## Planned Features (not started)
+## Planned Features
 
 | Feature | Notes |
 |---------|--------|
-| store status UI | API ready |
+| store status UI | ✅ v1 poll 30s + tests |
 | products / menu | waiting on public menu API |
 | cart | client-side |
 | availability | waiting on API |
@@ -69,8 +77,6 @@
 
 ## Technical Debt / Backlog
 
-- Default Next.js marketing starter page still present — remove when shell exists.
-- No `.env.example` yet.
-- No test runner yet — document in STANDARDS / AGENTS when added.
+- Home page is a minimal placeholder under the banner — expand when menu lands.
 - Root `AGENTS.md` is Next.js framework auto-text; project rules are under `.agents/` only.
-- Feature skills not created yet.
+- **Store status: upgrade poll → listener (SSE) later** — v1 uses interval polling (`GET /store/status`) for simplicity and flaky-network resilience. When we have time / it clearly helps the app (near-instant open/closed, many open tabs), add a **public** status stream on `peekastore_api` and switch the storefront to SSE (`EventSource`) with reconnect + a resync GET. Until that API exists, do not invent a client-only listener.

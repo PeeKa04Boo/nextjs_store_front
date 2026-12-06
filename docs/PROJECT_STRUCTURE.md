@@ -12,11 +12,11 @@ store_front/
 │
 ├── .agents/
 │   ├── AGENTS.md                          # Project context for agents (behavior = Cursor User Rules)
-│   └── skills/                            # [planned] add per feature when built
-│       ├── store-status/SKILL.md          # [planned]
+│   └── skills/
+│       ├── store-status/SKILL.md
+│       ├── testing/SKILL.md
 │       ├── products/SKILL.md              # [planned]
-│       ├── cart/SKILL.md                  # [planned]
-│       └── testing/SKILL.md               # [planned] when test runner exists
+│       └── cart/SKILL.md                  # [planned]
 │
 ├── docs/                                  # Project documentation
 │   ├── PROJECT_CONTEXT.md                 # Business domain & architectural decisions
@@ -52,8 +52,8 @@ store_front/
 │
 ├── lib/                                   # Shared Domain + Data + config (not routable)
 │   ├── config/
-│   │   └── env.ts                         # [planned] API base URL from env
-│   ├── api/                               # Shared Data helpers (HTTP)
+│   │   └── env.ts                         # API base URL from env
+│   ├── api/                               # [planned] Shared Data helpers (HTTP)
 │   │   ├── client.ts                      # [planned] fetch wrapper + base URL
 │   │   └── errors.ts                      # [planned] shared failure / non-OK parsing
 │   ├── types/                             # [planned] shared domain types (if cross-feature)
@@ -61,11 +61,14 @@ store_front/
 │       ├── money.ts                       # [planned] PHP formatting / safe money helpers
 │       └── datetime.ts                    # [planned] Philippine Time (UTC+8) formatting
 │
-├── features/                              # [planned] Feature modules (Domain + Data + feature UI)
+├── features/                              # Feature modules (Domain + Data + feature UI)
 │   ├── store-status/
-│   │   ├── types.ts                       # [planned] domain type(s)
-│   │   ├── api.ts                         # [planned] getStoreStatus → domain
-│   │   └── components/                    # [planned] feature-only UI (optional if under components/)
+│   │   ├── types.ts                       # domain StoreStatus
+│   │   ├── api.ts                         # getStoreStatus → domain
+│   │   ├── api.test.ts
+│   │   └── components/
+│   │       ├── store-status-banner.tsx    # client poll banner
+│   │       └── store-status-banner.test.tsx
 │   ├── products/
 │   │   ├── types.ts                       # [planned]
 │   │   ├── api.ts                         # [planned] public menu fetch
@@ -91,8 +94,10 @@ store_front/
 │   └── ...                                # Branding / fee images later
 │
 ├── AGENTS.md                              # Next.js framework agent blurb (auto from next dev)
-├── .env.local                             # [planned] local only (gitignored)
-├── .env.example                           # [planned] committed template for API base URL
+├── .env.local                             # local only (gitignored)
+├── .env.example                           # committed template for API base URL
+├── vitest.config.ts
+├── vitest.setup.ts
 ├── .gitignore
 ├── eslint.config.mjs
 ├── next.config.ts
