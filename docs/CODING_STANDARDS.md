@@ -95,8 +95,7 @@ Presentation and Data both may use Domain types. Domain must **not** import Reac
 - Local secrets/config: `.env.local` (gitignored). Commit an `.env.example` when env vars are introduced.
 - API base URL: use an env var (preferred name: `NEXT_PUBLIC_API_BASE_URL` if the browser must call the API directly; use a server-only name if fetches stay server-side only). Pick one approach per feature and keep it consistent.
 - **Dev default target:** `http://localhost:8001`
-- **Prod now:** `https://store-api.peekahub.net`
-- **Prod planned:** `https://api.peekastore.com` (same API; hostname cutover only)
+- **Prod:** `https://api.peekastore.com` (same API container as admin; storefront hostname only)
 - Never commit real secrets. This storefront should not need staff credentials at all.
 
 ---
@@ -140,6 +139,8 @@ Presentation and Data both may use Domain types. Domain must **not** import Reac
 - **Commands:** `npm test` (CI / one-shot), `npm run test:watch` (local loop).
 - **Config:** `vitest.config.ts` (alias `@` → project root), `vitest.setup.ts`.
 - **Layout:** Colocate `*.test.ts` / `*.test.tsx` next to the code under test (e.g. `features/store-status/api.test.ts`).
+- **Order:** smoke the real dev API (`http://localhost:8001` + the path in `docs/references/API_REFERENCE.md`) and check the live JSON before unit tests. Unit tests stay mocked.
 - Prefer Data-layer tests (mock `fetch`) and pure helpers first; then component tests with mocked Data modules.
+- Print the Vitest command for the Driver to run. Do not run it unless the Driver asks.
 - Agent may write tests when the Driver asks (same exception as Flutter projects).
 - See `.agents/skills/testing/SKILL.md` for conventions.

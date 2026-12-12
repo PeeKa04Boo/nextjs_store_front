@@ -6,10 +6,10 @@
 
 Base URL:
 - **Dev (Next.js on this machine):** `http://localhost:8001`
-- **Prod (now):** `https://store-api.peekahub.net` — same backend as Flutter admin; OK for early storefront work
-- **Prod (planned):** `https://api.peekastore.com` — public hostname for storefront-only calls so customer browsers do not show `peekahub.net` in network traffic
+- **Prod (storefront):** `https://api.peekastore.com` — public hostname on `peekahub-services-tunnel` → same `peekastore_api` container
+- **Admin / Flutter (do not use from Next.js):** `https://store-api.peekahub.net` — same backend; staff-facing hostname only
 
-> **Future cutover:** `api.peekastore.com` will be a Cloudflare public hostname pointing at the **same** `peekastore_api` container (not a second API). After it exists, set the Next.js prod base URL to `https://api.peekastore.com` and keep Flutter on `https://store-api.peekahub.net`. Paths and JSON stay identical.
+> **Same API, two hostnames:** `api.peekastore.com` and `store-api.peekahub.net` point at the same container. Paths and JSON are identical. Next.js prod should use `https://api.peekastore.com` so customer DevTools do not show `peekahub.net`.
 
 CORS: the API allows browser origins listed in `CORS_ORIGINS` (comma-separated). Local defaults include `http://localhost:3000`. Prod should allow `https://peekastore.com` and `https://www.peekastore.com`.
 
@@ -45,19 +45,67 @@ Auth: endpoints in this document are **public**. Never put staff JWT tokens or l
 
 **Frontend note:** Poll on an interval (e.g. every 30–60s) while the tab is open. There is no public SSE for status yet.
 
-**Future (backlog):** Optional public SSE (or similar) status stream so the storefront can replace polling with a listener when worth it. Until shipped here with a real path/schema, clients must keep polling. See `docs/PROJECT_STATUS.md` Technical Debt.
-
 **Not for storefront:** `PUT /store/status` requires a staff Bearer token (Flutter / admin tools only).
 
 ---
 
-## 2. Planned (not built yet)
+## 2. Public Menu (Public) — shipped
+
+### GET /store/products
+
+- **Auth:** None
+- **Description:** Active products for the customer menu. Stock is exposed only as an out-of-stock flag — never raw qty or cost.
+
+**Response 200:** `List[StoreFrontProduct]`
+```json
+[
+  {
+    "id": 1,
+    "display_name": "Lucky Me - Pancit Canton - 80g (Chilimansi)",
+    "variant": "Chilimansi",
+    "category": "noodles",
+    "brand": "Lucky Me",
+    "tags": ["instant", "savory"],
+    "net_weight": 80,
+    "metric_unit": "g",
+    "current_price": "15.00",
+    "note": "Contains MSG",
+    "image_path": "static/images/products/1.webp",
+    "is_out_of_stock": false
+  }
+]
+```
+
+| Field | Type | Notes |
+|-------|------|--------|
+| `id` | number | Product id (use for future cart / availability) |
+| `display_name` | string | Server-composed customer-facing title |
+| `variant` | string \| null | Optional variant label |
+| `category` | string \| null | |
+| `brand` | string \| null | |
+| `tags` | string[] | May be empty |
+| `net_weight` | number \| null | |
+| `metric_unit` | string \| null | e.g. `g`, `ml` |
+| `current_price` | string (decimal) | Selling price |
+| `note` | string \| null | Optional public note (e.g. allergens) |
+| `image_path` | string \| null | Relative path under API host; full URL = `{base}/{image_path}` (optional `?v=` cache-bust) |
+| `is_out_of_stock` | boolean | `true` when remaining lot qty is 0 |
+
+**Rules:**
+- Only `is_active == true` products are returned (ordered by `display_name`).
+- Empty catalog → `[]`.
+- **Hidden from this payload:** `remaining_qty`, `average_cost`, `is_active`, raw `name`, timestamps.
+
+**Not for storefront:** Staff `GET /products/` (JWT) — that is Flutter/admin only.
+
+---
+
+## 3. Planned (not built yet)
 
 Do not implement frontend calls against these until the API ships and this section is updated with real paths and schemas.
 
 | Feature | Intent (from old storefront) |
 |---------|------------------------------|
-| Public menu | Slim product list (no stock qty / WAC / admin fields); OOS flag only |
 | Check availability | Pre-checkout qty check |
 | Place guest order | Customer name / phone / payment method / line items |
 | Payment QR | Serve Maya (or similar) QR image with no-cache headers |
@@ -72,3 +120,5 @@ Do not implement frontend calls against these until the API ships and this secti
 |------|--------|
 | 2026-11-27 | Initial doc: `GET /store/status` + CORS notes + planned stubs |
 | 2026-11-27 | Noted planned prod hostname `api.peekastore.com` (same API; storefront-facing) |
+| 2026-12-07 | Shipped `GET /store/products` (`StoreFrontProduct` + `is_out_of_stock`); menu removed from Planned |
+| 2026-12-08 | Prod hostname `https://api.peekastore.com` live on `peekahub-services-tunnel` (smoke OK); Next.js should use this base URL |

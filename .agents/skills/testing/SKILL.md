@@ -17,6 +17,12 @@ npm run test:watch    # vitest watch mode
 npx vitest run features/store-status   # one feature
 ```
 
+## Order
+
+1. **Smoke the real dev API first.** Call `http://localhost:8001` plus the path in `docs/references/API_REFERENCE.md` and check the live JSON before any unit test.
+2. **Then unit tests.** They stay mocked and must not call the real API.
+3. **Print the Vitest command.** Do not run it unless the Driver asks.
+
 ## Conventions
 
 - Colocate `*.test.ts` / `*.test.tsx` next to source files

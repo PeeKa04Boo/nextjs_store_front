@@ -15,7 +15,7 @@ store_front/
 │   └── skills/
 │       ├── store-status/SKILL.md
 │       ├── testing/SKILL.md
-│       ├── products/SKILL.md              # [planned]
+│       ├── products/SKILL.md
 │       └── cart/SKILL.md                  # [planned]
 │
 ├── docs/                                  # Project documentation
@@ -29,7 +29,7 @@ store_front/
 ├── app/                                   # Presentation — App Router (routes only + thin pages)
 │   ├── globals.css                        # Global styles / Tailwind entry
 │   ├── layout.tsx                         # Root layout
-│   ├── page.tsx                           # Home (currently default starter — replace with storefront shell)
+│   ├── page.tsx                           # Home — status banner + product menu
 │   ├── cart/
 │   │   └── page.tsx                       # [planned] Cart route
 │   ├── checkout/
@@ -46,9 +46,9 @@ store_front/
 │       └── page.tsx                       # [planned]
 │
 ├── components/                            # [planned] Shared presentation (reusable UI)
-│   ├── store-status-banner.tsx            # [planned] Client or composed banner (polling)
 │   ├── legal-footer.tsx                   # [planned]
 │   └── ...                                # Prefer feature-named files; split when large
+│                                          # (status banner + product list live under features/)
 │
 ├── lib/                                   # Shared Domain + Data + config (not routable)
 │   ├── config/
@@ -70,10 +70,13 @@ store_front/
 │   │       ├── store-status-banner.tsx    # client poll banner
 │   │       └── store-status-banner.test.tsx
 │   ├── products/
-│   │   ├── types.ts                       # [planned]
-│   │   ├── api.ts                         # [planned] public menu fetch
+│   │   ├── types.ts                       # domain StoreProduct
+│   │   ├── api.ts                         # getStoreProducts, productImageUrl
+│   │   ├── api.test.ts
 │   │   ├── search.ts                      # [planned] pure client search helper
-│   │   └── components/                    # [planned]
+│   │   └── components/
+│   │       ├── product-list.tsx           # client menu grid
+│   │       └── product-list.test.tsx
 │   ├── cart/
 │   │   ├── types.ts                       # [planned]
 │   │   ├── cart-context.tsx               # [planned] client state (guest cart)

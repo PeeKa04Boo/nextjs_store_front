@@ -12,21 +12,20 @@
 - **Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
 - **Backend:** `peekastore_api` (FastAPI, async, PostgreSQL) — edit only in the WSL Cursor window
 - **Dev API URL:** `http://localhost:8001`
-- **Prod API (now):** `https://store-api.peekahub.net` (same backend as Flutter admin; OK for early work)
-- **Prod API (planned):** `https://api.peekastore.com` — storefront-facing hostname on the **same** API; paths/JSON unchanged. Flutter admin stays on `store-api.peekahub.net`.
+- **Prod API:** `https://api.peekastore.com` — storefront-facing hostname on the **same** API container as admin. Flutter admin stays on `store-api.peekahub.net` (do not use from Next.js).
 - **Reference apps:**
   - `flutter_store_front` at `D:/Coding/Flutter/Projects/flutter_store_front` — feature/UX parity source (legacy Flutter Web storefront)
   - `flutter_peekastore` at `D:/Coding/Flutter/Projects/flutter_peekastore` — docs / `.agents` / workflow patterns
-- **Platform:** Web (browser). Local default origin `http://localhost:3000` (CORS must allow it).
-- **Prod site (planned):** `https://peekastore.com` / `https://www.peekastore.com`
+- **Platform:** Web (browser). Local default origin `http://localhost:3000` (CORS must allow it on **dev** API).
+- **Prod site:** `https://peekastore.com` / `https://www.peekastore.com` (Cloudflare Pages static export)
 
 ## Feature Map
 
 | Feature | Status |
 |---|---|
 | docs / project scaffolding | ✅ Core docs set (CONTEXT, STANDARDS, STATUS, STRUCTURE, API copy, AGENTS) |
-| store status | ✅ Banner + poll 30s + tests (9); API `GET /store/status` |
-| products / menu | 🔲 Planned — waiting on public menu API |
+| store status | ✅ Banner + poll 30s + tests; API `GET /store/status` |
+| products / menu | ✅ List + OOS + tests; API `GET /store/products` |
 | cart | 🔲 Planned (client-side) |
 | availability | 🔲 Planned — waiting on check-availability API |
 | checkout / orders | 🔲 Planned — waiting on guest order API |
@@ -66,9 +65,9 @@ Layered / feature-oriented layout **adapted for Next.js App Router** — same se
 ## Gotchas (cross-cutting)
 
 - **Public only:** Never add staff JWT, login, or admin routes to this storefront.
-- **Hostname cutover:** Early prod may use `store-api.peekahub.net`; planned customer-facing base is `api.peekastore.com` (same API). Configure via env, not scattered literals.
-- **CORS:** Browser calls need the page origin on the API `CORS_ORIGINS` list.
-- **API readiness:** Menu, availability, orders, payment QR, fees, feedback are **not** shipped yet — do not invent paths/schemas.
+- **Hostnames:** Storefront prod base = `api.peekastore.com`. Admin hostname `store-api.peekahub.net` is the same container — do not call it from Next.js. Configure via env, not scattered literals.
+- **CORS:** Browser calls need the page origin on the API `CORS_ORIGINS` list. Prod allows peekastore.com; local Next.js uses localhost API (do not add localhost to prod CORS).
+- **API readiness:** Menu + store status are shipped. Availability, orders, payment QR, fees, feedback are **not** — do not invent paths/schemas.
 - **Store status:** v1 poll (e.g. 30–60s); no public SSE yet. Future upgrade to listener when API ships a stream — see `docs/PROJECT_STATUS.md` backlog. `PUT /store/status` is admin-only — not for this app.
 - **Reference Flutter carefully:** `flutter_store_front` used the older `api.peekahub.net` / `/business/...` shapes. This app follows **`peekastore_api`** storefront paths in `docs/references/API_REFERENCE.md`.
 - **Do not edit `peekastore_api` from this Windows Next.js workspace.**
@@ -88,7 +87,9 @@ Layered / feature-oriented layout **adapted for Next.js App Router** — same se
 
 ## Running Tests
 
+- Smoke the real dev API before unit tests. Details: `.agents/skills/testing/SKILL.md`
+- Print the Vitest command. Do not run it unless the Driver asks.
 - From project root: `npm test` (or `npm run test:watch`)
-- Feature slice: `npx vitest run features/store-status`
+- Feature slice: `npx vitest run features/store-status` or `features/products`
 - Exit code 0 = all passed; see `docs/PROJECT_STATUS.md` for suite notes
-- Skills: `.agents/skills/testing/SKILL.md`, `.agents/skills/store-status/SKILL.md`
+- Skills: `.agents/skills/testing/SKILL.md`, `.agents/skills/store-status/SKILL.md`, `.agents/skills/products/SKILL.md`
