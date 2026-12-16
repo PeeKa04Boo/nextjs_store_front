@@ -16,7 +16,7 @@ store_front/
 │       ├── store-status/SKILL.md
 │       ├── testing/SKILL.md
 │       ├── products/SKILL.md
-│       └── cart/SKILL.md                  # [planned]
+│       └── cart/SKILL.md
 │
 ├── docs/                                  # Project documentation
 │   ├── PROJECT_CONTEXT.md                 # Business domain & architectural decisions
@@ -29,9 +29,9 @@ store_front/
 ├── app/                                   # Presentation — App Router (routes only + thin pages)
 │   ├── globals.css                        # Global styles / Tailwind entry
 │   ├── layout.tsx                         # Root layout
-│   ├── page.tsx                           # Home — status banner + product menu
+│   ├── page.tsx                           # Home — status banner + product menu + CartLink
 │   ├── cart/
-│   │   └── page.tsx                       # [planned] Cart route
+│   │   └── page.tsx                       # Cart route
 │   ├── checkout/
 │   │   └── page.tsx                       # [planned] Checkout route
 │   ├── order-success/
@@ -58,7 +58,7 @@ store_front/
 │   │   └── errors.ts                      # [planned] shared failure / non-OK parsing
 │   ├── types/                             # [planned] shared domain types (if cross-feature)
 │   └── utils/
-│       ├── money.ts                       # [planned] PHP formatting / safe money helpers
+│       ├── money.ts                       # [planned] shared PHP helpers (cart uses features/cart/money.ts for now)
 │       └── datetime.ts                    # [planned] Philippine Time (UTC+8) formatting
 │
 ├── features/                              # Feature modules (Domain + Data + feature UI)
@@ -78,9 +78,16 @@ store_front/
 │   │       ├── product-list.tsx           # client menu grid
 │   │       └── product-list.test.tsx
 │   ├── cart/
-│   │   ├── types.ts                       # [planned]
-│   │   ├── cart-context.tsx               # [planned] client state (guest cart)
-│   │   └── components/                    # [planned]
+│   │   ├── types.ts                       # StoredCartItem, CartLine
+│   │   ├── storage.ts                     # localStorage read/write
+│   │   ├── merge.ts                       # merge stored ids with live menu
+│   │   ├── merge.test.ts
+│   │   ├── money.ts                       # centavos helpers for line/total display
+│   │   ├── money.test.ts
+│   │   ├── cart-context.tsx               # CartProvider, useCart
+│   │   └── components/
+│   │       ├── cart-link.tsx              # nav badge → /cart
+│   │       └── cart-page-view.tsx         # cart lines UI
 │   ├── availability/
 │   │   ├── types.ts                       # [planned]
 │   │   └── api.ts                         # [planned]

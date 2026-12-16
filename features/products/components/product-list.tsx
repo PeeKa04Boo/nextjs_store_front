@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useCart } from "@/features/cart/cart-context";
 import { getStoreProducts, productImageUrl } from "../api";
 import type { StoreProduct } from "../types";
 
 export function ProductList() {
+  const { addItem } = useCart();
   const [products, setProducts] = useState<StoreProduct[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,8 +50,13 @@ export function ProductList() {
     <ul className="mt-8 grid w-full max-w-5xl grid-cols-2 gap-4 sm:grid-cols-3">
       {products.map((product) => {
         const imageUrl = productImageUrl(product.imagePath);
+        const canAdd = !product.isOutOfStock;
+
         return (
-          <li key={product.id} className="overflow-hidden rounded-xl bg-white shadow-sm">
+          <li
+            key={product.id}
+            className="overflow-hidden rounded-xl bg-white shadow-sm"
+          >
             <div className="relative flex h-36 items-center justify-center bg-white">
               {imageUrl ? (
                 <img
@@ -75,6 +82,14 @@ export function ProductList() {
               <p className="mt-1 text-base font-bold text-orange-500">
                 ₱{product.currentPrice}
               </p>
+              <button
+                type="button"
+                disabled={!canAdd}
+                onClick={() => addItem(product)}
+                className="mt-2 w-full rounded-lg border border-green-600 bg-white px-2 py-2 text-sm font-semibold text-green-700 disabled:cursor-not-allowed disabled:border-zinc-300 disabled:text-zinc-400"
+              >
+                {canAdd ? "Add" : "Unavailable"}
+              </button>
             </div>
           </li>
         );

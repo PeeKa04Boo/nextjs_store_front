@@ -28,15 +28,29 @@
 - **`features/products/`** ✅
   - Domain: `types.ts` (`StoreProduct`)
   - Data: `api.ts` (`getStoreProducts`, `productImageUrl`)
-  - UI: `components/product-list.tsx` (client; name / price / image / OOS)
+  - UI: `components/product-list.tsx` (client; name / price / image / OOS + Add)
   - Wired on `app/page.tsx` under the status banner
   - Smoke-tested against local `GET /store/products` + browser menu ✅
-- **Tests:** Vitest 3 + Testing Library — **18 passing** (`npm test`)
-  - `features/store-status/api.test.ts` (4)
-  - `features/store-status/components/store-status-banner.test.tsx` (5)
-  - `features/products/api.test.ts` (4)
-  - `features/products/components/product-list.test.tsx` (5)
-- Skills: store-status, products, testing ✅
+- **`features/cart/`** ✅
+  - Approach B: `localStorage` ids+qty only; merge with `GET /store/products` on provider mount
+  - `CartProvider` in `app/layout.tsx`; `CartLink` badge; `/cart` page
+  - Money helpers: integer centavos in `money.ts`
+  - Smoke-tested: add → cart UI → refresh keeps lines with live menu ✅
+- **Tests:** Vitest 3 + Testing Library — **26 passing** (`npm test`)
+  - store-status: 9
+  - products: 9 (`api` 4 + `product-list` 5)
+  - cart: 8 (`merge` 4 + `money` 4)
+- Skills: store-status, products, cart, testing ✅
+
+---
+
+## Session Notes (Guest cart — 2026-12-14)
+
+- Cart approach B locked: persist `{ productId, quantity }`; refresh display from menu on reopen; no API on add/qty/remove.
+- Built types → storage → merge → `CartProvider` → Add on menu → `/cart` + badge.
+- Route must be `app/cart/page.tsx` (not under `features/`).
+- Smoke passed; unit tests for merge/money + product-list `useCart` mock.
+- Checkout / availability still blocked on API.
 
 ---
 
@@ -47,7 +61,6 @@
 - CORS: prod allows peekastore.com origins; local Next.js must use `http://localhost:8001` (do not open prod CORS to localhost).
 - Built public menu: domain → data → `ProductList`; OOS from `is_out_of_stock` only.
 - Testing habit: smoke real dev API before unit tests; print Vitest command (Driver runs). Documented in testing skill + STANDARDS + AGENTS.
-- Driver typed feature UI; agent wrote products tests + docs/skills this wrap-up.
 
 ---
 
@@ -56,7 +69,6 @@
 - Built store status end-to-end: env → domain → data → polling banner.
 - Confirmed admin `PUT` (Flutter PeeKaStore) flips Next.js banner after poll/refresh when both use the same API.
 - Chose **polling** for v1 (stability); SSE listener remains backlog until API ships a public stream.
-- Added Vitest runner + store-status unit/component tests (9 green).
 
 ---
 
@@ -69,11 +81,10 @@
 
 ## Immediate Next Steps
 
-1. **Redeploy** Cloudflare Pages with a fresh `npm run build` (`NEXT_PUBLIC_API_BASE_URL=https://api.peekastore.com`) so prod shows the product menu (current live upload may still be banner-only).
+1. **Redeploy** Cloudflare Pages (`NEXT_PUBLIC_API_BASE_URL=https://api.peekastore.com` → `npm run build` → upload `out/`) so prod gets menu + cart.
 2. **Wait on API** for availability / guest orders / payment QR before those clients.
-3. **Cart** — client-side guest cart (next frontend feature once menu is on prod).
-4. **Checkout gating** — disable order flows when `isOpen === false` once checkout exists.
-5. Optional: storefront shell polish / legal pages (static).
+3. **Checkout gating** — disable order flows when `isOpen === false` once checkout exists.
+4. Optional: storefront shell polish / legal pages (static).
 
 ---
 
@@ -82,8 +93,8 @@
 | Feature | Notes |
 |---------|--------|
 | store status UI | ✅ v1 poll 30s + tests |
-| products / menu | ✅ list + OOS + tests |
-| cart | client-side |
+| products / menu | ✅ list + OOS + Add + tests |
+| cart | ✅ localStorage B + /cart + tests |
 | availability | waiting on API |
 | checkout / orders | waiting on API |
 | payment QR | waiting on API |
@@ -95,6 +106,6 @@
 
 ## Technical Debt / Backlog
 
-- Prod Pages deploy may lag local menu — redeploy after each storefront slice that should go live.
+- Prod Pages deploy may lag local features — redeploy after each storefront slice that should go live.
 - Root `AGENTS.md` is Next.js framework auto-text; project rules are under `.agents/` only.
 - **Store status: upgrade poll → listener (SSE) later** — v1 uses interval polling (`GET /store/status`) for simplicity and flaky-network resilience. When we have time / it clearly helps the app (near-instant open/closed, many open tabs), add a **public** status stream on `peekastore_api` and switch the storefront to SSE (`EventSource`) with reconnect + a resync GET. Until that API exists, do not invent a client-only listener.

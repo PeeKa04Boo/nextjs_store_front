@@ -3,6 +3,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProductList } from "./product-list";
 import type { StoreProduct } from "../types";
 
+const addItemMock = vi.fn();
+
+vi.mock("@/features/cart/cart-context", () => ({
+  useCart: () => ({
+    lines: [],
+    ready: true,
+    error: null,
+    totalItems: 0,
+    addItem: addItemMock,
+    setQuantity: vi.fn(),
+    removeItem: vi.fn(),
+  }),
+}));
+
 vi.mock("../api", () => ({
   getStoreProducts: vi.fn(),
   productImageUrl: vi.fn((imagePath: string | null) =>
@@ -60,9 +74,10 @@ describe("ProductList", () => {
       "src",
       "http://localhost:8001/static/images/products/1.webp",
     );
+    expect(screen.getByRole("button", { name: "Add" })).toBeEnabled();
   });
 
-  it("shows OUT OF STOCK when isOutOfStock is true", async () => {
+  it("shows OUT OF STOCK and disables add when isOutOfStock is true", async () => {
     getStoreProductsMock.mockResolvedValue([outOfStockProduct]);
 
     render(<ProductList />);
@@ -70,6 +85,7 @@ describe("ProductList", () => {
     expect(await screen.findByText("Coke 1.5L")).toBeInTheDocument();
     expect(screen.getByText("OUT OF STOCK")).toBeInTheDocument();
     expect(screen.getByText("No image")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Unavailable" })).toBeDisabled();
   });
 
   it("shows an error message when the first load fails", async () => {

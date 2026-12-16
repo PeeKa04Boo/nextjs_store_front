@@ -17,21 +17,21 @@ Update it when there are significant changes to the domain or architectural dire
 - Docs / agent setup (CONTEXT, STANDARDS, STATUS, STRUCTURE, API copy, `.agents/`)
 - Static export → Cloudflare Pages (`peekastore.com`)
 - **Store status (public UI)** — `GET /store/status` banner; **v1 poll** 30s; tests. Staff toggle (`PUT`) stays in the admin app only. **Later:** optional SSE listener — see `PROJECT_STATUS` backlog.
-- **Menu / products (public UI)** — `GET /store/products` list; slim fields; OOS from `is_out_of_stock` only; tests.
+- **Menu / products (public UI)** — `GET /store/products` list; slim fields; OOS from `is_out_of_stock` only; Add to cart; tests.
+- **Guest cart** — Client-side; persist `productId` + `quantity` in `localStorage`; on reopen merge with live menu for prices/OOS; `/cart` page; tests. No checkout API yet.
 
 ### API already available (more UI still planned)
 1. **Store status (public)** — shipped on API + storefront banner ✅
 2. **Menu / products (public)** — shipped on API + storefront list ✅
 
 ### Planned (parity with legacy Flutter storefront + API roadmap)
-3. **Cart** — Client-side add/update/remove (no login).
-4. **Availability** — Pre-checkout quantity check against the API.
-5. **Checkout / orders** — Guest form (name, phone, payment method) + place order.
-6. **Payment QR** — Display payment QR (e.g. Maya) when the API serves it.
-7. **Public GCash fees** — Optional fee bands for customers.
-8. **Feedback** — Optional suggestion form.
-9. **Legal** — Contact, terms, privacy, refund pages + footer (static / content parity with Flutter storefront).
-10. **Menu search/filter** — Optional local search on the public list.
+3. **Availability** — Pre-checkout quantity check against the API.
+4. **Checkout / orders** — Guest form (name, phone, payment method) + place order.
+5. **Payment QR** — Display payment QR (e.g. Maya) when the API serves it.
+6. **Public GCash fees** — Optional fee bands for customers.
+7. **Feedback** — Optional suggestion form.
+8. **Legal** — Contact, terms, privacy, refund pages + footer (static / content parity with Flutter storefront).
+9. **Menu search/filter** — Optional local search on the public list.
 
 ### Key Business Rules
 - **Guest checkout:** No customer accounts. Customer info is attached to the order only.
@@ -75,7 +75,7 @@ Update it when there are significant changes to the domain or architectural dire
 - **Standards:** Mandatory rules live in `docs/CODING_STANDARDS.md` (Presentation / Domain / Data + App Router).
 - **Exact folder tree:** See `docs/PROJECT_STRUCTURE.md` (update as folders are created).
 - **API access:** Centralize base URL and fetch helpers; do not scatter hardcoded hosts in components.
-- **Cart:** Client-side state (guest); persistence approach when cart feature starts.
+- **Cart:** Client-side guest cart; approach B — `localStorage` stores ids+qty only; hydrate via `GET /store/products` merge on provider mount (see `.agents/skills/cart/SKILL.md`).
 - **Agent docs:** Project context in `.agents/AGENTS.md`; feature skills under `.agents/skills/` as features are built (behavior rules live in Cursor User Rules).
 
 ---

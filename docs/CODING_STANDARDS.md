@@ -58,7 +58,7 @@ Presentation and Data both may use Domain types. Domain must **not** import Reac
 - Do not swallow errors silently in UI; show a simple user-facing message.
 
 ### Money & time
-- **Currency:** PHP. Do not use raw floating UI math for money when totals matter — prefer integer centavos or a decimal-safe approach once checkout exists; document the chosen type here when implemented.
+- **Currency:** PHP. Cart line/totals use **integer centavos** via `features/cart/money.ts` (`priceToCentavos`, `formatPhpFromCentavos`). Do not use raw floating math for money. Lift to `lib/utils/money.ts` if another feature needs the same helpers.
 - **Timezone:** Customer-facing times use Philippine Time (UTC+8) via a shared helper when formatting API datetimes.
 
 ---

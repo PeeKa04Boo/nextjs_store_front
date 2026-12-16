@@ -25,8 +25,8 @@
 |---|---|
 | docs / project scaffolding | ✅ Core docs set (CONTEXT, STANDARDS, STATUS, STRUCTURE, API copy, AGENTS) |
 | store status | ✅ Banner + poll 30s + tests; API `GET /store/status` |
-| products / menu | ✅ List + OOS + tests; API `GET /store/products` |
-| cart | 🔲 Planned (client-side) |
+| products / menu | ✅ List + OOS + Add + tests; API `GET /store/products` |
+| cart | ✅ Guest cart (localStorage ids+qty, merge on reopen, `/cart`) |
 | availability | 🔲 Planned — waiting on check-availability API |
 | checkout / orders | 🔲 Planned — waiting on guest order API |
 | payment QR | 🔲 Planned — waiting on API |
@@ -59,7 +59,7 @@ Layered / feature-oriented layout **adapted for Next.js App Router** — same se
 - **Presentation:** `app/` + components (Server Components by default; `"use client"` only when needed)
 - **Domain:** plain TS types + pure helpers (no React / no `fetch`)
 - **Data:** `lib/api/` or feature `api/` — HTTP + JSON → domain types
-- Guest cart = client state (no auth); API base URL via env; public endpoints only
+- Guest cart = client state + `localStorage` ids+qty (approach B; merge with menu on reopen); API base URL via env; public endpoints only
 - Folder tree: maintain in `docs/PROJECT_STRUCTURE.md` when created
 
 ## Gotchas (cross-cutting)
@@ -90,6 +90,6 @@ Layered / feature-oriented layout **adapted for Next.js App Router** — same se
 - Smoke the real dev API before unit tests. Details: `.agents/skills/testing/SKILL.md`
 - Print the Vitest command. Do not run it unless the Driver asks.
 - From project root: `npm test` (or `npm run test:watch`)
-- Feature slice: `npx vitest run features/store-status` or `features/products`
+- Feature slice: `npx vitest run features/store-status` or `features/products` or `features/cart`
 - Exit code 0 = all passed; see `docs/PROJECT_STATUS.md` for suite notes
-- Skills: `.agents/skills/testing/SKILL.md`, `.agents/skills/store-status/SKILL.md`, `.agents/skills/products/SKILL.md`
+- Skills: testing, store-status, products, cart under `.agents/skills/`
