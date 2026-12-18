@@ -9,7 +9,7 @@ Guest cart for the public storefront. **No login. No cart API.**
 
 **Approach B:** Persist only `{ productId, quantity }[]` in `localStorage` (`peekastore_cart`). On `CartProvider` mount: read storage → `getStoreProducts()` → `mergeCartWithProducts` → drop missing ids. Add / qty / remove update memory + storage only (no menu fetch per edit).
 
-**UI:** Add on `ProductList` (disabled when OOS); `CartLink` badge; `/cart` via `app/cart/page.tsx` + `CartPageView` (qty, remove, totals). Checkout placeholder only — guest order API not shipped.
+**UI:** Add on `ProductList` (disabled when OOS); `CartLink` badge; `/cart` via `app/cart/page.tsx` + `CartPageView` (qty, remove, totals, **Continue to checkout**). Stock check lives on `/checkout` — cart does not call availability. Guest order API is not shipped.
 
 **Money:** `features/cart/money.ts` — integer centavos for line/total display (`priceToCentavos`, `formatPhpFromCentavos`).
 
@@ -29,7 +29,9 @@ Guest cart for the public storefront. **No login. No cart API.**
 ## Rules
 
 - Do not persist price/name as source of truth — merge from live menu on reopen
-- Do not call staff routes or invent checkout/availability endpoints
+- Do not call staff routes
+- Availability uses shipped `POST /store/availability` from checkout only (see availability skill) — do not invent other checkout endpoints
+- Place guest order is still not shipped — do not invent that client
 - Routes belong under `app/`; feature UI under `features/cart/`
 - OOS: cannot add; cannot increase qty on cart for OOS lines; remove still allowed
 - Smoke browser cart before unit tests for this slice (see testing skill)

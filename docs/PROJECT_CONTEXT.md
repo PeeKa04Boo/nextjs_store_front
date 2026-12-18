@@ -18,14 +18,15 @@ Update it when there are significant changes to the domain or architectural dire
 - Static export → Cloudflare Pages (`peekastore.com`)
 - **Store status (public UI)** — `GET /store/status` banner; **v1 poll** 30s; tests. Staff toggle (`PUT`) stays in the admin app only. **Later:** optional SSE listener — see `PROJECT_STATUS` backlog.
 - **Menu / products (public UI)** — `GET /store/products` list; slim fields; OOS from `is_out_of_stock` only; Add to cart; tests.
-- **Guest cart** — Client-side; persist `productId` + `quantity` in `localStorage`; on reopen merge with live menu for prices/OOS; `/cart` page; tests. No checkout API yet.
+- **Guest cart** — Client-side; persist `productId` + `quantity` in `localStorage`; on reopen merge with live menu for prices/OOS; `/cart` page; tests. Continue to checkout.
+- **Availability** — `POST /store/availability` on `/checkout`; flag problem lines; gate Place order on all-available + store open. Place guest order API not shipped yet.
 
 ### API already available (more UI still planned)
 1. **Store status (public)** — shipped on API + storefront banner ✅
 2. **Menu / products (public)** — shipped on API + storefront list ✅
+3. **Availability** — shipped on API + storefront checkout check ✅
 
 ### Planned (parity with legacy Flutter storefront + API roadmap)
-3. **Availability** — Pre-checkout quantity check against the API.
 4. **Checkout / orders** — Guest form (name, phone, payment method) + place order.
 5. **Payment QR** — Display payment QR (e.g. Maya) when the API serves it.
 6. **Public GCash fees** — Optional fee bands for customers.
@@ -39,7 +40,7 @@ Update it when there are significant changes to the domain or architectural dire
 - **Backend is source of truth:** Stock availability, order acceptance, and payment details come from the API. The frontend displays and submits; it does not invent business rules.
 - **Currency:** PHP (Philippine Peso).
 - **Timezone:** Philippine Time (UTC+8) for any customer-facing times.
-- **Closed store:** When `is_open` is false, customers should not be able to complete ordering flows (exact UX TBD with UI).
+- **Closed store:** When `is_open` is false, customers should not be able to complete ordering flows. Checkout disables Place order when closed; availability check does not replace `GET /store/status`.
 - **Rebuild note:** This Next.js app replaces the legacy Flutter Web storefront (`flutter_store_front`). UX/feature intent may match that app; **HTTP paths and hosts follow `peekastore_api`**, not the old `api.peekahub.net` / `/business/...` contract.
 
 ---

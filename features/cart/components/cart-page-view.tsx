@@ -122,9 +122,12 @@ export function CartPageView() {
         </span>
       </div>
 
-      <p className="text-center text-xs text-zinc-500">
-        Checkout coming soon
-      </p>
+      <Link
+        href="/checkout"
+        className="rounded-lg bg-orange-500 px-4 py-2 text-center text-sm font-semibold text-white"
+      >
+        Continue to checkout
+      </Link>
 
       <Link
         href="/"

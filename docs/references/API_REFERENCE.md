@@ -100,14 +100,77 @@ Auth: endpoints in this document are **public**. Never put staff JWT tokens or l
 
 ---
 
-## 3. Planned (not built yet)
+## 3. Check Availability (Public) — shipped
+
+### POST /store/availability
+
+- **Auth:** None
+- **Description:** Read-only pre-checkout stock check for cart line items. Returns one status per line in request order. Does **not** reserve stock, change inventory, or check whether the store is open/closed (that belongs on place-order).
+
+**Request:**
+```json
+{
+  "items": [
+    { "product_id": 1, "quantity": 2 },
+    { "product_id": 7, "quantity": 5 }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|-------|------|--------|
+| `items` | array | Required; must not be empty |
+| `items[].product_id` | number | Product id from the menu |
+| `items[].quantity` | number | Must be greater than zero; duplicate `product_id` values are rejected |
+
+**Response 200:**
+```json
+{
+  "items": [
+    { "product_id": 1, "requested_quantity": 2, "status": "available" },
+    { "product_id": 7, "requested_quantity": 5, "status": "insufficient_stock" }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|-------|------|--------|
+| `items` | array | Same length and order as the request |
+| `items[].product_id` | number | Echo of the request id |
+| `items[].requested_quantity` | number | Echo of the request quantity |
+| `items[].status` | string | See statuses below |
+
+**Statuses:**
+
+| Status | Meaning |
+|--------|---------|
+| `available` | Active product with enough lot qty for the requested amount |
+| `insufficient_stock` | Active product with some stock, but less than requested |
+| `out_of_stock` | Active product with zero remaining lot qty |
+| `product_unavailable` | Product missing or inactive (UI should not distinguish) |
+
+**Rules:**
+- Unavailable lines still return **200** — problems are in each line's `status`. Only malformed input is 4xx.
+- **Hidden from this payload:** `remaining_qty`, `max_available`, `average_cost`, `is_active`, raw `name`, timestamps.
+- Snapshot only: stock can change between this check and place-order. Place-order must re-check stock in its own transaction.
+- Does **not** check store open/closed.
+
+**Errors (422):**
+- Empty `items`
+- `quantity` ≤ 0
+- Duplicate `product_id` in the same request
+
+**Ops note:** Prefer a Cloudflare rate-limit rule on this path for `api.peekastore.com` (per IP). LAN `:8001` bypasses Cloudflare.
+
+---
+
+## 4. Planned (not built yet)
 
 Do not implement frontend calls against these until the API ships and this section is updated with real paths and schemas.
 
 | Feature | Intent (from old storefront) |
 |---------|------------------------------|
-| Check availability | Pre-checkout qty check |
-| Place guest order | Customer name / phone / payment method / line items |
+| Place guest order | Customer name / phone / payment method / line items. Server will reject the order when the store is closed (UI disabled buttons are not enough). Server sets prices and re-checks stock. |
 | Payment QR | Serve Maya (or similar) QR image with no-cache headers |
 | Public GCash fees | Optional fee bands for customers |
 | Feedback | Optional suggestion form |
@@ -122,3 +185,4 @@ Do not implement frontend calls against these until the API ships and this secti
 | 2026-11-27 | Noted planned prod hostname `api.peekastore.com` (same API; storefront-facing) |
 | 2026-12-07 | Shipped `GET /store/products` (`StoreFrontProduct` + `is_out_of_stock`); menu removed from Planned |
 | 2026-12-08 | Prod hostname `https://api.peekastore.com` live on `peekahub-services-tunnel` (smoke OK); Next.js should use this base URL |
+| 2026-12-17 | Shipped `POST /store/availability` (dict `{items:[…]}`; statuses include `product_unavailable`); removed from Planned |

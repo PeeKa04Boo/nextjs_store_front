@@ -35,12 +35,35 @@
   - Approach B: `localStorage` ids+qty only; merge with `GET /store/products` on provider mount
   - `CartProvider` in `app/layout.tsx`; `CartLink` badge; `/cart` page
   - Money helpers: integer centavos in `money.ts`
+  - Cart CTA: **Continue to checkout** → `/checkout`
   - Smoke-tested: add → cart UI → refresh keeps lines with live menu ✅
-- **Tests:** Vitest 3 + Testing Library — **26 passing** (`npm test`)
+- **`features/availability/`** ✅
+  - Domain: `types.ts` (`AvailabilityStatus`, request/response lines)
+  - Data: `api.ts` (`checkAvailability` — POST `/store/availability`, snake_case → camelCase)
+  - Helpers: `messages.ts` (status copy + `allLinesAvailable`)
+  - Smoke-tested against local `POST /store/availability` (`available`, `insufficient_stock`, `product_unavailable`) ✅
+- **Checkout check UI** ✅ (place-order API still not shipped)
+  - Route: `app/checkout/page.tsx` + `features/checkout/components/checkout-page-view.tsx`
+  - Check on enter and again on Place order; flag problem lines; gate on `GET /store/status`
+  - Place order remains a placeholder (“Checkout coming soon”) until guest order API ships
+  - Browser-smoked: cart → checkout; insufficient stock message shown ✅
+- **Tests:** Vitest 3 + Testing Library — prior full suite **26 passing**; availability slice **9 passing** (`npx vitest run features/availability`)
   - store-status: 9
   - products: 9 (`api` 4 + `product-list` 5)
   - cart: 8 (`merge` 4 + `money` 4)
-- Skills: store-status, products, cart, testing ✅
+  - availability: 9 (`api` 5 + `messages` 4)
+- Skills: store-status, products, cart, availability, testing ✅
+
+---
+
+## Session Notes (Check availability + checkout UX — 2026-12-18)
+
+- API copy already had shipped `POST /store/availability` (2026-12-17). Built typed client, then `/checkout` review page.
+- Route must be `app/checkout/page.tsx` (not under `features/`).
+- HTTP 200 can still include problem lines — UI reads each `status`. No max qty from API; customer reduces qty on `/cart`.
+- Availability does not check open/closed; checkout still calls `GET /store/status` and disables Place order when closed.
+- Local smoke used `:8001`. Prod `api.peekastore.com` may lag until the API host is rebuilt.
+- Place guest order still not on the API.
 
 ---
 
@@ -81,9 +104,9 @@
 
 ## Immediate Next Steps
 
-1. **Redeploy** Cloudflare Pages (`NEXT_PUBLIC_API_BASE_URL=https://api.peekastore.com` → `npm run build` → upload `out/`) so prod gets menu + cart.
-2. **Wait on API** for availability / guest orders / payment QR before those clients.
-3. **Checkout gating** — disable order flows when `isOpen === false` once checkout exists.
+1. **Redeploy** Cloudflare Pages (`NEXT_PUBLIC_API_BASE_URL=https://api.peekastore.com` → `npm run build` → upload `out/`) so prod gets menu + cart + checkout availability check.
+2. When prod API is rebuilt, smoke `POST https://api.peekastore.com/store/availability` from the storefront.
+3. **Wait on API** for place guest order / payment QR before those clients.
 4. Optional: storefront shell polish / legal pages (static).
 
 ---
@@ -95,8 +118,8 @@
 | store status UI | ✅ v1 poll 30s + tests |
 | products / menu | ✅ list + OOS + Add + tests |
 | cart | ✅ localStorage B + /cart + tests |
-| availability | waiting on API |
-| checkout / orders | waiting on API |
+| availability | ✅ POST `/store/availability` + checkout flags + tests |
+| checkout / orders | checkout check UI ✅; place guest order waiting on API |
 | payment QR | waiting on API |
 | public GCash fees | optional |
 | feedback | optional |

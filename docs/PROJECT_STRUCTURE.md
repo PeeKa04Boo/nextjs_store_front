@@ -16,7 +16,8 @@ store_front/
 │       ├── store-status/SKILL.md
 │       ├── testing/SKILL.md
 │       ├── products/SKILL.md
-│       └── cart/SKILL.md
+│       ├── cart/SKILL.md
+│       └── availability/SKILL.md
 │
 ├── docs/                                  # Project documentation
 │   ├── PROJECT_CONTEXT.md                 # Business domain & architectural decisions
@@ -33,7 +34,7 @@ store_front/
 │   ├── cart/
 │   │   └── page.tsx                       # Cart route
 │   ├── checkout/
-│   │   └── page.tsx                       # [planned] Checkout route
+│   │   └── page.tsx                       # Checkout route (availability review)
 │   ├── order-success/
 │   │   └── page.tsx                       # [planned]
 │   ├── contact/
@@ -87,10 +88,16 @@ store_front/
 │   │   ├── cart-context.tsx               # CartProvider, useCart
 │   │   └── components/
 │   │       ├── cart-link.tsx              # nav badge → /cart
-│   │       └── cart-page-view.tsx         # cart lines UI
+│   │       └── cart-page-view.tsx         # cart lines UI + link to /checkout
 │   ├── availability/
-│   │   ├── types.ts                       # [planned]
-│   │   └── api.ts                         # [planned]
+│   │   ├── types.ts                       # domain AvailabilityLine / status
+│   │   ├── api.ts                         # checkAvailability → domain
+│   │   ├── api.test.ts
+│   │   ├── messages.ts                    # status copy + allLinesAvailable
+│   │   └── messages.test.ts
+│   ├── checkout/
+│   │   └── components/
+│   │       └── checkout-page-view.tsx     # client check + line flags
 │   ├── orders/
 │   │   ├── types.ts                       # [planned]
 │   │   └── api.ts                         # [planned] place guest order, etc.

@@ -27,8 +27,8 @@
 | store status | ✅ Banner + poll 30s + tests; API `GET /store/status` |
 | products / menu | ✅ List + OOS + Add + tests; API `GET /store/products` |
 | cart | ✅ Guest cart (localStorage ids+qty, merge on reopen, `/cart`) |
-| availability | 🔲 Planned — waiting on check-availability API |
-| checkout / orders | 🔲 Planned — waiting on guest order API |
+| availability | ✅ `POST /store/availability` client + checkout flags + tests |
+| checkout / orders | Checkout check UI ✅; place guest order 🔲 waiting on API |
 | payment QR | 🔲 Planned — waiting on API |
 | gcash fees (public) | 🔲 Planned — optional |
 | feedback | 🔲 Planned — optional |
@@ -67,7 +67,7 @@ Layered / feature-oriented layout **adapted for Next.js App Router** — same se
 - **Public only:** Never add staff JWT, login, or admin routes to this storefront.
 - **Hostnames:** Storefront prod base = `api.peekastore.com`. Admin hostname `store-api.peekahub.net` is the same container — do not call it from Next.js. Configure via env, not scattered literals.
 - **CORS:** Browser calls need the page origin on the API `CORS_ORIGINS` list. Prod allows peekastore.com; local Next.js uses localhost API (do not add localhost to prod CORS).
-- **API readiness:** Menu + store status are shipped. Availability, orders, payment QR, fees, feedback are **not** — do not invent paths/schemas.
+- **API readiness:** Menu, store status, and check availability are shipped. Place guest order, payment QR, fees, feedback are **not** — do not invent paths/schemas.
 - **Store status:** v1 poll (e.g. 30–60s); no public SSE yet. Future upgrade to listener when API ships a stream — see `docs/PROJECT_STATUS.md` backlog. `PUT /store/status` is admin-only — not for this app.
 - **Reference Flutter carefully:** `flutter_store_front` used the older `api.peekahub.net` / `/business/...` shapes. This app follows **`peekastore_api`** storefront paths in `docs/references/API_REFERENCE.md`.
 - **Do not edit `peekastore_api` from this Windows Next.js workspace.**
@@ -90,6 +90,6 @@ Layered / feature-oriented layout **adapted for Next.js App Router** — same se
 - Smoke the real dev API before unit tests. Details: `.agents/skills/testing/SKILL.md`
 - Print the Vitest command. Do not run it unless the Driver asks.
 - From project root: `npm test` (or `npm run test:watch`)
-- Feature slice: `npx vitest run features/store-status` or `features/products` or `features/cart`
+- Feature slice: `npx vitest run features/store-status` or `features/products` or `features/cart` or `features/availability`
 - Exit code 0 = all passed; see `docs/PROJECT_STATUS.md` for suite notes
-- Skills: testing, store-status, products, cart under `.agents/skills/`
+- Skills: testing, store-status, products, cart, availability under `.agents/skills/`

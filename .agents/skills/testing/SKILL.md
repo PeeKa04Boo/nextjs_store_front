@@ -15,6 +15,7 @@ description: Guidelines for Vitest + Testing Library in the Next.js storefront. 
 npm test              # vitest run (all tests once)
 npm run test:watch    # vitest watch mode
 npx vitest run features/store-status   # one feature
+npx vitest run features/availability   # availability slice
 ```
 
 ## Order
